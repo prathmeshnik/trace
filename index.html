@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRACE — A Surveillance Instrument</title>
+<meta name="description" content="See how much data a website can collect from your browser — scroll, clicks, fingerprints, location and more. An educational, local-only instrument.">
+<link rel="canonical" href="https://trace.madebynik.in/">
+<meta name="theme-color" content="#F4F4F0">
+
+<!-- Icons -->
+<link rel="icon" type="image/png" sizes="any" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+
+<!-- Open Graph / Facebook / LinkedIn -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TRACE">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://trace.madebynik.in/">
+<meta property="og:title" content="TRACE — Watch the Watcher">
+<meta property="og:description" content="See how much data a website can collect from your browser — scroll, clicks, fingerprints, location and more. An educational, local-only instrument.">
+<meta property="og:image" content="https://trace.madebynik.in/assets/og-card.jpg">
+<meta property="og:image:secure_url" content="https://trace.madebynik.in/assets/og-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TRACE - Watch the Watcher: a halftone surveillance eye beside heavy black typography on an off-white printed sheet.">
+
+<!-- X / Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://trace.madebynik.in/">
+<meta name="twitter:title" content="TRACE — Watch the Watcher">
+<meta name="twitter:description" content="See how much data a website can collect from your browser — scroll, clicks, fingerprints, location and more. An educational, local-only instrument.">
+<meta name="twitter:image" content="https://trace.madebynik.in/assets/og-card.jpg">
+<meta name="twitter:image:alt" content="TRACE — Watch the Watcher: a halftone surveillance eye beside heavy black typography on an off-white printed sheet.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;600;800;900&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer
+  src="https://umami.madebynik.in/script.js"
+  data-website-id="8788ac7f-17bc-4ee4-a516-8e9784cd9b2e"
+  data-host-url="https://umami.madebynik.in"
+  data-domains="trace.madebynik.in"
+  data-performance="true"
+  data-errors="true"
+  data-exclude-hash="true"></script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ==================== IDENTIFICATION GATE ==================== -->
+<div id="login" class="login">
+  <div class="login__grid">
+    <div class="login__brand">
+      <div class="kicker mono"><span>[ SURVEILLANCE INSTRUMENT ]</span><span>EDITION 01 / 2026</span></div>
+      <div class="login__mark">TRACE<span class="mark-dot" aria-hidden="true"></span></div>
+      <h1 class="display">WATCH<br>THE<br>WATCHER<span class="red">.</span></h1>
+      <p class="lede">Log in. Scroll. Click. Watch. Then download the report and see exactly how much a website can learn about you — using only free, publicly available data sources.</p>
+      <div class="login__meta mono">
+        <span>REV 2.6</span><span>UNIT / D-01</span><span>NO DATABASE</span><span>© 2026 TRACE</span>
+      </div>
+    </div>
+
+    <div class="login__panel">
+      <div class="panel-head mono"><span>[ IDENTIFY ]</span><span>01 / 01</span></div>
+      <form id="login-form">
+        <p class="notice mono">/// USE THIS BUTTON. DO NOT ENTER YOUR ACTUAL EMAIL OR PASSWORD. THIS DEMO GENERATES A FAKE IDENTITY FOR YOU — NO REAL CREDENTIALS ARE NEEDED, ASKED FOR OR STORED.</p>
+        <div class="identity">
+          <div class="mono identity__label">[ SIMULATED IDENTITY / GENERATED LOCALLY ]</div>
+          <div class="identity__row"><span class="mono">EMAIL</span><data id="gen-email">—</data></div>
+          <div class="identity__row"><span class="mono">PASSPHRASE</span><data id="gen-pass">—</data></div>
+          <button id="regen" class="btn btn--sm" type="button">[ ↻ GENERATE NEW IDENTITY ]</button>
+        </div>
+        <p class="notice notice--plain mono">/// DEMO SIGNALS STAY IN YOUR BROWSER. THE ONLY EXCEPTION IS ANONYMOUS TRAFFIC COUNTS VIA UMAMI ANALYTICS — SEE SECTION 10.</p>
+        <button class="btn btn--red" type="submit">[ ENTER SITE WITH SIMULATED ID ] &nbsp;→</button>
+      </form>
+      <div class="login__foot mono"><span>© TRACE</span><span>LOCAL-ONLY BY DESIGN</span><span>+</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOP BAR ==================== -->
+<header id="topbar" class="topbar" hidden>
+  <div class="topbar__bar">
+    <button id="menu-toggle" class="btn btn--sm menu-toggle" aria-expanded="false" aria-controls="menu-panel">[ ≡ MENU ]</button>
+    <div id="menu-panel" class="menu-panel">
+      <button id="download-html" class="btn btn--red btn--sm">[ ↓ HTML REPORT ]</button>
+      <button id="download-pdf" class="btn btn--sm">[ ↓ PDF + GRAPHS ]</button>
+      <button id="feed-toggle" class="btn btn--sm">[ &lt; FEED &gt; ]</button>
+      <button id="gps" class="btn btn--sm">[ REQUEST GPS ]</button>
+    </div>
+    <div class="topbar__right mono">
+      <span>SIGNALS CAPTURED</span>
+      <output id="counter">0000</output>
+      <span class="barcode" aria-hidden="true"></span>
+    </div>
+  </div>
+</header>
+
+<div class="localbar mono" hidden>
+  <span class="localbar__tag">[ LOCAL-ONLY ]</span>
+  <span>DEMO SIGNALS ARE GENERATED AND HELD ON YOUR OWN DEVICE / LAPTOP / PHONE. THERE IS NO SIGNAL DATABASE AND NO ACCOUNT. ANONYMOUS TRAFFIC COUNTS USE UMAMI — SEE §10.</span>
+  <span class="localbar__sub">THE ONLY OUTBOUND REQUESTS ARE TO THE FREE PUBLIC SOURCES DISCLOSED IN §10.</span>
+</div>
+
+<!-- ==================== SHELL / SECTIONS ADDED ONE BY ONE ==================== -->
+<main id="site" hidden>
+  <div hidden><data id="s-session"></data><data id="s-started"></data></div>
+
+  <footer class="footer" data-section="12 / EXIT">
+    <div class="footer__mark">TRACE<span class="mark-dot" aria-hidden="true"></span></div>
+    <div class="mono footer__meta">
+      <span>© 2026 TRACE — EDUCATIONAL INSTRUMENT</span>
+      <span>NO SIGNAL DATABASE / NO SERVER-SIDE STORAGE</span>
+      <span>UMAMI ANALYTICS — ANONYMOUS TRAFFIC ONLY, SEE §10</span>
+      <span>FREE PUBLIC SOURCES ONLY — SEE §10</span>
+      <span>ALL DEMO SIGNALS STAY ON THIS DEVICE</span>
+    </div>
+    <button id="clear" class="btn btn--sm">[ CLEAR ALL CAPTURED DATA ]</button>
+  </footer>
+</main>
+
+<!-- ==================== LIVE FEED ==================== -->
+<aside id="feed" class="feed" aria-live="polite" hidden>
+  <div class="feed__head mono"><span>[ LIVE SIGNAL FEED ]</span><button id="feed-close" class="btn btn--sm">[ × ]</button></div>
+  <div id="feed-list" class="feed__list"></div>
+  <div class="feed__foot mono"><span>REV 2.6</span><span>UNIT / D-01</span></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
