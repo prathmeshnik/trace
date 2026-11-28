@@ -276,6 +276,38 @@ body {
 .feed-row b { color: var(--red); font-weight: 600; word-break: break-word; }
 .feed-row span { word-break: break-word; }
 
+/* ================= BLOCKS ================= */
+.block { border-top: 2px solid var(--ink); padding: clamp(1.875rem, 5vw, 5rem); }
+.block__head { display: grid; grid-template-columns: 200px 1fr 320px; gap: var(--s6); align-items: start; margin-bottom: var(--s7); }
+.block__head > .mono:first-child { color: var(--red); font-weight: 600; }
+.display--sec { font-size: clamp(2.4rem, 5vw, 6rem); }
+.note { border-left: 3px solid var(--red); padding-left: var(--s4); color: var(--mut); align-self: end; }
+.note--wide { align-self: start; max-width: 90ch; }
+.caption { margin-top: var(--s5); color: var(--mut); border-top: var(--line); padding-top: var(--s3); display: block; }
+.subhead {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--red);
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: var(--s2);
+  margin: var(--s7) 0 var(--s4);
+}
+
+/* ================= DATA GRID (1px hairlines) ================= */
+.datagrid, .profile {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ink);
+  border: var(--line);
+  margin: 0;
+}
+.datagrid--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cell { background: var(--paper); padding: var(--s4); min-height: 96px; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.cell dt { color: var(--mut); }
+.cell dd { margin: 0; font-family: var(--mono); font-size: 0.75rem; word-break: break-word; overflow-wrap: anywhere; line-height: 1.4; }
+.cell--wide { grid-column: span 2; }
+
 /* ================= RESPONSIVE (shell only) ================= */
 @media (max-width:760px) {
   .login__grid { grid-template-columns: 1fr; }

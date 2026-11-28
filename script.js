@@ -62,6 +62,39 @@
     return name;
   };
 
+  /* ---------------------- PASSIVE ENVIRONMENT --------------------- */
+  function collectEnvironment() {
+    const e = state.environment;
+    e.userAgent = navigator.userAgent;
+    e.platform = navigator.platform || '—';
+    e.languages = (navigator.languages || [navigator.language || '—']).join(', ');
+    e.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
+    e.utcOffset = 'UTC' + (new Date().getTimezoneOffset() > 0 ? '-' : '+') + Math.abs(new Date().getTimezoneOffset() / 60) + 'h';
+    e.screen = screen.width + '×' + screen.height + ' / avail ' + screen.availWidth + '×' + screen.availHeight + ' / ' + screen.colorDepth + '-bit';
+    e.viewport = innerWidth + '×' + innerHeight;
+    e.devicePixelRatio = String(devicePixelRatio);
+    e.cpuCores = String(navigator.hardwareConcurrency || 'NOT EXPOSED');
+    e.deviceMemory = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'NOT EXPOSED';
+    e.touchPoints = String(navigator.maxTouchPoints || 0);
+    e.cookiesEnabled = String(navigator.cookieEnabled);
+    e.doNotTrack = navigator.doNotTrack || 'NOT SET';
+    e.globalPrivacyControl = String(navigator.globalPrivacyControl || 'NOT SET');
+    e.automation = String(!!navigator.webdriver);
+    e.colorGamut = matchMedia('(color-gamut: p3)').matches ? 'P3 / WIDE' : 'STANDARD';
+    e.reducedMotion = String(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    e.referrer = document.referrer || 'NONE / DIRECT ENTRY';
+    e.online = String(navigator.onLine);
+
+    const put = (id, v) => { $(id).textContent = v; };
+    put('d-ua', e.userAgent); put('d-platform', e.platform); put('d-lang', e.languages);
+    put('d-tz', e.timezone + ' ' + e.utcOffset); put('d-screen', e.screen);
+    put('d-viewport', e.viewport); put('d-dpr', e.devicePixelRatio);
+    put('d-cores', e.cpuCores); put('d-memory', e.deviceMemory);
+    put('d-touch', e.touchPoints); put('d-cookies', e.cookiesEnabled); put('d-dnt', e.doNotTrack);
+
+    Object.entries(e).forEach(([k, v]) => log('ENVIRONMENT', k.replace(/([A-Z])/g, ' $1').toUpperCase(), v));
+  }
+
   /* ------------------------- WIRING ------------------------------- */
   $('menu-toggle').addEventListener('click', () => {
     const open = $('menu-panel').classList.toggle('is-open');
@@ -123,6 +156,7 @@
     log('IDENTITY', 'EMAIL CAPTURED', email);
     log('IDENTITY', 'PASSPHRASE LENGTH', pass.length + ' characters — value discarded in this demo');
     log('SYSTEM', 'SESSION INITIALIZED', sid);
+    collectEnvironment();
     track('instrument-start', { method: 'simulated' });
 
     scrollTo(0, 0);
