@@ -95,6 +95,162 @@
     Object.entries(e).forEach(([k, v]) => log('ENVIRONMENT', k.replace(/([A-Z])/g, ' $1').toUpperCase(), v));
   }
 
+  /* --------------------- ADVANCED FINGERPRINTING ------------------ */
+  async function collectFingerprints() {
+    let canvas = 'UNAVAILABLE';
+    try {
+      const c = document.createElement('canvas'); c.width = 300; c.height = 70;
+      const x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '17px "Arial"';
+      x.fillStyle = '#E61919'; x.fillRect(0, 0, 140, 34);
+      x.fillStyle = '#0A0A0A'; x.fillText('TRACE — Aa1 𝄞 🚀', 3, 3);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = '#00FFFF';
+      x.beginPath(); x.arc(80, 26, 22, 0, Math.PI * 2); x.fill();
+      canvas = hash(c.toDataURL());
+    } catch (_) { /* blocked */ }
+    state.fingerprints.canvas = canvas;
+    $('d-canvas').textContent = canvas;
+    $('b-canvas').textContent = canvas === 'UNAVAILABLE' ? 'BLOCKED' : canvas + (state.browser.name === 'BRAVE' ? ' (FARBLED / NOISY)' : '');
+    log('FINGERPRINT', 'CANVAS HASH', canvas);
+
+    let webgl = 'UNAVAILABLE';
+    try {
+      const gl = document.createElement('canvas').getContext('webgl') || document.createElement('canvas').getContext('experimental-webgl');
+      if (gl) {
+        const d = gl.getExtension('WEBGL_debug_renderer_info');
+        const vendor = d ? gl.getParameter(d.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+        const renderer = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        const exts = gl.getSupportedExtensions() || [];
+        webgl = (vendor + ' / ' + renderer).slice(0, 80);
+        state.fingerprints.webgl = { vendor, renderer, extensions: exts.length, hash: hash(vendor + renderer + exts.join(',')) };
+        log('FINGERPRINT', 'WEBGL GPU', webgl);
+        log('FINGERPRINT', 'WEBGL EXTENSIONS', exts.length + ' supported / hash ' + state.fingerprints.webgl.hash);
+      }
+    } catch (_) { /* blocked */ }
+    if (!state.fingerprints.webgl) state.fingerprints.webgl = webgl;
+    $('d-webgl').textContent = webgl;
+
+    let audio = 'UNAVAILABLE';
+    try {
+      const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (AC) {
+        const ctx = new AC(1, 44100, 44100);
+        const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 10000;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -50; comp.knee.value = 40; comp.ratio.value = 12;
+        comp.attack.value = 0; comp.release.value = 0.25;
+        osc.connect(comp); comp.connect(ctx.destination); osc.start(0);
+        const buf = await ctx.startRendering();
+        const data = buf.getChannelData(0);
+        let sum = 0; for (let i = 4500; i < 5000; i++) sum += Math.abs(data[i]);
+        audio = sum.toFixed(6);
+      }
+    } catch (_) { /* blocked */ }
+    state.fingerprints.audio = audio;
+    $('d-audio').textContent = audio;
+    log('FINGERPRINT', 'AUDIO STACK', audio);
+
+    const out = $('d-webrtc');
+    try {
+      if (!window.RTCPeerConnection) throw 0;
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      let done = false;
+      const finish = v => {
+        if (done) return; done = true;
+        out.textContent = v;
+        $('b-webrtc').textContent = v;
+        log('FINGERPRINT', 'LOCAL IP VIA WEBRTC', v);
+        try { pc.close(); } catch (_) {}
+      };
+      pc.createDataChannel('trace');
+      pc.onicecandidate = ev => {
+        if (!ev.candidate) return;
+        const s = ev.candidate.candidate;
+        const ip = (s.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/) || s.match(/\b[0-9a-f]{4,}(?::[0-9a-f]{2,}){2,}\b/i) || [])[0];
+        if (ip) finish(ip);
+      };
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => finish('UNAVAILABLE'));
+      setTimeout(() => finish('MASKED / NOT EXPOSED'), 3000);
+    } catch (_) {
+      out.textContent = 'UNAVAILABLE';
+      $('b-webrtc').textContent = 'UNAVAILABLE';
+      log('FINGERPRINT', 'LOCAL IP VIA WEBRTC', 'UNAVAILABLE');
+    }
+  }
+
+  /* ------------ EXTRA PASSIVE SIGNALS (NO PERMISSION) -------------- */
+  async function collectClientHints() {
+    const uaData = navigator.userAgentData;
+    if (!uaData) { log('ENVIRONMENT', 'CLIENT HINTS', 'NOT EXPOSED'); return; }
+    try {
+      const hints = uaData.getHighEntropyValues
+        ? await uaData.getHighEntropyValues(['architecture', 'bitness', 'model', 'platformVersion', 'uaFullVersion', 'wow64'])
+        : { brands: uaData.brands, mobile: uaData.mobile, platform: uaData.platform };
+      state.environment.clientHints = hints;
+      log('ENVIRONMENT', 'CLIENT HINTS', JSON.stringify(hints));
+    } catch (_) { log('ENVIRONMENT', 'CLIENT HINTS', 'BLOCKED'); }
+  }
+
+  function collectFeatureFingerprint() {
+    const queries = ['(prefers-color-scheme: dark)', '(prefers-color-scheme: light)', '(prefers-contrast: more)',
+      '(forced-colors: active)', '(hover: hover)', '(hover: none)', '(pointer: fine)', '(pointer: coarse)',
+      '(any-pointer: fine)', '(any-pointer: coarse)', '(display-mode: standalone)', '(color-gamut: p3)'];
+    const matched = queries.filter(q => { try { return matchMedia(q).matches; } catch (_) { return false; } });
+    log('FINGERPRINT', 'MEDIA QUERY PROFILE', matched.join(' | ') || 'NONE MATCHED');
+
+    const features = ['display: grid', 'aspect-ratio: 1', 'backdrop-filter: blur(1px)',
+      'color: color(display-p3 1 0 0)', 'container-type: inline-size', 'text-box: trim-both cap alphabetic',
+      'anchor-name: --a', 'scroll-timeline-name: --s', 'view-transition-name: v', 'field-sizing: content'];
+    const supported = typeof CSS !== 'undefined' && CSS.supports ? features.filter(f => CSS.supports(f)) : [];
+    log('FINGERPRINT', 'CSS FEATURE HASH', hash(supported.join(',')) + ' / ' + supported.length + ' of ' + features.length + ' supported');
+
+    try {
+      const ctx = document.createElement('canvas').getContext('2d');
+      const probe = 'mmmmmmmmmmlli';
+      const width = font => { ctx.font = '72px ' + font; return ctx.measureText(probe).width; };
+      const mono = width('monospace');
+      const names = ['Arial', 'Verdana', 'Helvetica', 'Tahoma', 'Times New Roman', 'Georgia', 'Courier New',
+        'Comic Sans MS', 'Trebuchet MS', 'Impact', 'Calibri', 'Cambria', 'Roboto', 'Ubuntu', 'DejaVu Sans'];
+      const found = names.filter(n => Math.abs(width('"' + n + '", monospace') - mono) > 1);
+      log('FINGERPRINT', 'FONT LIST', found.join(', ') || 'NO EXTRA FONTS DETECTED');
+    } catch (_) { log('FINGERPRINT', 'FONT LIST', 'BLOCKED'); }
+  }
+
+  function collectVisualViewport() {
+    const vv = window.visualViewport;
+    if (!vv) { log('WINDOW', 'VISUAL VIEWPORT', 'NOT EXPOSED'); return; }
+    const snap = () => ({ width: Math.round(vv.width), height: Math.round(vv.height),
+      scale: Number(vv.scale.toFixed(2)), offsetTop: Math.round(vv.offsetTop), offsetLeft: Math.round(vv.offsetLeft) });
+    state.environment.visualViewport = snap();
+    log('WINDOW', 'VISUAL VIEWPORT', JSON.stringify(snap()));
+    try { vv.addEventListener('resize', () => log('WINDOW', 'VISUAL VIEWPORT CHANGED', JSON.stringify(snap()))); } catch (_) {}
+  }
+
+  /* ---------------------- STORAGE IDENTIFIERS --------------------- */
+  function collectStorage() {
+    try {
+      document.cookie = 'trace_id=' + sid + '; path=/; SameSite=Lax';
+      localStorage.setItem('trace_id', sid);
+      sessionStorage.setItem('trace_session', sid);
+      state.storage = {
+        cookie: 'trace_id=' + sid,
+        cookieCount: document.cookie.split(';').filter(Boolean).length,
+        localStorageKeys: Object.keys(localStorage),
+        sessionStorageKeys: Object.keys(sessionStorage),
+        indexedDB: !!window.indexedDB
+      };
+      log('STORAGE', 'COOKIE WRITTEN', 'trace_id = ' + sid + ' (survives page reloads)');
+      log('STORAGE', 'LOCALSTORAGE WRITTEN', 'trace_id — persists after browser close');
+      log('STORAGE', 'SESSIONSTORAGE WRITTEN', 'trace_session — persists until tab closes');
+      log('STORAGE', 'STORAGE INVENTORY', JSON.stringify(state.storage));
+      if (navigator.storage && navigator.storage.estimate) {
+        navigator.storage.estimate().then(e => log('STORAGE', 'STORAGE ESTIMATE', Math.round((e.usage || 0) / 1024) + ' KB used / ' + Math.round((e.quota || 0) / 1048576) + ' MB quota')).catch(() => {});
+      }
+    } catch (_) {
+      log('STORAGE', 'STORAGE', 'BLOCKED — running in a restricted context such as file://');
+    }
+  }
+
   /* ------------------------- WIRING ------------------------------- */
   $('menu-toggle').addEventListener('click', () => {
     const open = $('menu-panel').classList.toggle('is-open');
@@ -156,8 +312,14 @@
     log('IDENTITY', 'EMAIL CAPTURED', email);
     log('IDENTITY', 'PASSPHRASE LENGTH', pass.length + ' characters — value discarded in this demo');
     log('SYSTEM', 'SESSION INITIALIZED', sid);
-    collectEnvironment();
     track('instrument-start', { method: 'simulated' });
+
+    collectEnvironment();
+    collectClientHints();
+    collectFeatureFingerprint();
+    collectVisualViewport();
+    collectStorage();
+    collectFingerprints();
 
     scrollTo(0, 0);
   });

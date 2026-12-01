@@ -129,7 +129,12 @@
       <div class="cell"><dt class="mono">TOUCH POINTS</dt><dd><data id="d-touch">—</data></dd></div>
       <div class="cell"><dt class="mono">COOKIES ON</dt><dd><data id="d-cookies">—</data></dd></div>
       <div class="cell"><dt class="mono">DO NOT TRACK</dt><dd><data id="d-dnt">—</data></dd></div>
+      <div class="cell cell--red"><dt class="mono">CANVAS HASH</dt><dd><data id="d-canvas">RENDERING…</data></dd></div>
+      <div class="cell cell--red"><dt class="mono">WEBGL SIGNATURE</dt><dd><data id="d-webgl">RENDERING…</data></dd></div>
+      <div class="cell cell--red"><dt class="mono">AUDIO SIGNATURE</dt><dd><data id="d-audio">RENDERING…</data></dd></div>
+      <div class="cell cell--red"><dt class="mono">LOCAL IP (WEBRTC)</dt><dd><data id="d-webrtc">RESOLVING…</data></dd></div>
     </dl>
+    <div class="mono caption">/// RED cells = advanced fingerprinting. Brave, Firefox and Safari actively randomise or block several of these — that is protection working, not a broken instrument.</div>
   </section>
 
   <footer class="footer" data-section="12 / EXIT">
@@ -143,6 +148,9 @@
     </div>
     <button id="clear" class="btn btn--sm">[ CLEAR ALL CAPTURED DATA ]</button>
   </footer>
+  <div id="deferred-readouts" hidden>
+    <data id="b-canvas"></data><data id="b-webrtc"></data><data id="b-battery"></data>
+  </div>
 </main>
 
 <!-- ==================== LIVE FEED ==================== -->
